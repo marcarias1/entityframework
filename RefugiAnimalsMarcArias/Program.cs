@@ -1,0 +1,255 @@
+﻿using RefugiAnimalsMarcArias.Data;
+using RefugiAnimalsMarcArias.Models;
+using RefugiAnimalsMarcArias.Service;
+
+namespace InstitutApp
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            using (var ctx = new RefugiContext())
+            {
+                ctx.Database.EnsureDeleted();
+                ctx.Database.EnsureCreated();
+
+                var luna = new Animal()
+                {
+                    Nom = "Luna", Especie = Especie.GOS, EsFemella = true, Pes = 22.5,
+                    DataNaixement = new DateTime(2020, 3, 14), DataEntrada = new DateTime(2025, 2, 10),
+                    Xip = new Xip() { Codi = "724098100000001" }
+                };
+                var scooby = new Animal()
+                {
+                    Nom = "Scooby", Especie = Especie.GOS, EsFemella = false, Pes = 31,
+                    DataNaixement = new DateTime(2019, 7, 2), DataEntrada = new DateTime(2024, 11, 5),
+                    Xip = new Xip() { Codi = "724098100000002" }
+                };
+                var lassie = new Animal()
+                {
+                    Nom = "Lassie", Especie = Especie.GOS, EsFemella = true, Pes = 12.8,
+                    DataNaixement = new DateTime(2023, 1, 20), DataEntrada = new DateTime(2025, 9, 1),
+                    Xip = new Xip() { Codi = "724098100000003" }
+                };
+                var milu = new Animal()
+                {
+                    Nom = "Milú", Especie = Especie.GOS, EsFemella = false, Pes = 18,
+                    DataNaixement = new DateTime(2021, 5, 9), DataEntrada = new DateTime(2024, 6, 15),
+                    Xip = new Xip() { Codi = "724098100000004" }
+                };
+
+                // 3 gats
+                var felix = new Animal()
+                {
+                    Nom = "Felix", Especie = Especie.GAT, EsFemella = false, Pes = 3.9,
+                    DataNaixement = new DateTime(2022, 4, 11), DataEntrada = new DateTime(2025, 3, 22),
+                    Xip = new Xip() { Codi = "724098100000005" }
+                };
+                var duquessa = new Animal()
+                {
+                    Nom = "Duquessa", Especie = Especie.GAT, EsFemella = true, Pes = 4.2,
+                    DataNaixement = new DateTime(2021, 12, 1), DataEntrada = new DateTime(2024, 12, 30),
+                    Xip = new Xip() { Codi = "724098100000006" }
+                };
+                var garfield = new Animal()
+                {
+                    Nom = "Garfield", Especie = Especie.GAT, EsFemella = false, Pes = 5.6,
+                    DataNaixement = new DateTime(2018, 8, 17), DataEntrada = new DateTime(2025, 7, 7),
+                    Xip = new Xip() { Codi = "724098100000007" }
+                };
+
+                // 1 conill i 1 au
+                var bugs = new Animal()
+                {
+                    Nom = "Bugs", Especie = Especie.CONILL, EsFemella = false, Pes = 1.8,
+                    DataNaixement = new DateTime(2024, 2, 3), DataEntrada = new DateTime(2025, 5, 12),
+                    Xip = new Xip() { Codi = "724098100000008" }
+                };
+                var piolin = new Animal()
+                {
+                    Nom = "Piolin", Especie = Especie.AU, EsFemella = false, Pes = 0.3,
+                    DataNaixement = new DateTime(2023, 9, 25), DataEntrada = new DateTime(2025, 8, 19),
+                    Xip = new Xip() { Codi = "724098100000009" }
+                };
+
+
+                var animalss = new Animal[] { piolin, bugs, garfield, duquessa, felix, milu, lassie, scooby, luna };
+
+                foreach (var a in animalss)
+                {
+                    if (a.Pes > 0 && a.Pes <= 100)
+                    {
+                        ctx.Animal.Add(a);
+                    }
+                }
+
+
+                ctx.SaveChanges();
+                Console.WriteLine("\n=== DADES INSERIDES ===");
+                List<Animal> llista = ctx.Animal.ToList();
+                foreach (Animal a in llista)
+                {
+                    Console.WriteLine($"{a}, xip: {a.Xip.Codi}");
+                }
+            }
+
+            //Exercici 1 - Obtenir animals disponibles per espècie
+            using (var ctx3 = new RefugiContext())
+            {
+                Console.WriteLine("\n=== EXERCICI 1: LLISTAT D'ANIMALS DISPONIBLES PER ESPÈCIE ===");
+                AnimalService animalService = new AnimalService(ctx3);
+
+                //Obtenir animals disponibles de la espècie GOS
+                List<Animal> animals = animalService.GetDisponibles(Especie.GOS);
+                if (animals.Count == 0)
+                {
+                    Console.WriteLine($"No hi ha animals de la especie GOS");
+                }
+                else
+                {
+                    Console.WriteLine($"Hi ha {animals.Count} animals de la especie GOS");
+                    foreach (var a in animals)
+                    {
+                        Console.WriteLine($"{a}");
+                    }
+                }
+
+                //Obtenir animals disponibles de l'espècie ALTRES
+                List<Animal> altres = animalService.GetDisponibles(Especie.ALTRES);
+                if (altres.Count == 0)
+                {
+                    Console.WriteLine("No hi ha animals disponibles de l'espècie ALTRES");
+                }
+                else
+                {
+                    foreach (var a in altres)
+                    {
+                        Console.WriteLine($"{a}");
+                    }
+                }
+            }
+
+            //Exercici 2 - Inserim dos adoptants
+            using (var ctx4 = new RefugiContext())
+            {
+                ctx4.Adoptant.Add(new Adoptant()
+                    { DNI = "12345678Z", Nom = "Marta", Cognoms = "Puig Soler", TeJardi = true });
+                ctx4.Adoptant.Add(new Adoptant()
+                    { DNI = "87654321X", Nom = "Pau", Cognoms = "Ferrer Vidal", TeJardi = false });
+                ctx4.SaveChanges();
+
+                //abans de llegir: buida el que recorda i et força a llegir de la BD
+                ctx4.ChangeTracker.Clear();
+
+                AdoptantService adoptantService = new AdoptantService(ctx4);
+                Console.WriteLine("\n=== EXERCICI 2: LLISTAT D'ADOPTANTS ===");
+                foreach (Adoptant adoptant in adoptantService.GetAdoptants())
+                {
+                    Console.WriteLine($" > {adoptant} · animals: {adoptant.Animals.Count}");
+                    foreach (Animal animal in adoptant.Animals)
+                    {
+                        Console.WriteLine($"  - {animal.Nom} ({animal.Especie})");
+                    }
+                }
+            }
+
+            //Exercici 3 - Adopció d'animals
+            using (var ctx5 = new RefugiContext())
+            {
+                AdoptantService adoptantService = new AdoptantService(ctx5);
+                Console.WriteLine("\n=== EXERCICI 3: ADOPTEM ANIMALS  ===");
+                adoptantService.Adoptar("00000000A", "724098100000001"); // l'adoptant no existeix
+                adoptantService.Adoptar("12345678Z", "000000000000000"); // l'animal no existeix
+                adoptantService.Adoptar("87654321X", "724098100000001"); // l'adoptant no te jardí
+                adoptantService.Adoptar("12345678Z", "724098100000001"); // tot correcte, s'adopta
+                adoptantService.Adoptar("87654321X", "724098100000001"); // l'animal ja esta adoptat
+
+                //abans de llegir: buida el que recorda i et força a llegir de la BD
+                ctx5.ChangeTracker.Clear();
+
+                //Mostrem llistat d'adoptants
+                Console.WriteLine("\nMostrem llistat d'adoptants actualitzada:");
+                foreach (Adoptant adoptant in adoptantService.GetAdoptants())
+                {
+                    Console.WriteLine($" > {adoptant} · animals: {adoptant.Animals.Count}");
+                    foreach (Animal animal in adoptant.Animals)
+                    {
+                        Console.WriteLine($"  - {animal.Nom} ({animal.Especie})");
+                    }
+                }
+            }
+
+            using (var ctx6 = new RefugiContext())
+            {
+                Console.WriteLine("\n=== EXERCICI 4: RETORN D'ANIMALS ===");
+                AdoptantService adoptantService = new AdoptantService(ctx6);
+                adoptantService.Retornar("724098100000001"); //es retorna un adoptat
+                adoptantService.Retornar("724098100000007"); //es retorna un NO adoptat
+                adoptantService.Retornar("000000000000000"); //es retorna que no existeix
+
+                //Mostrem llistat d'adoptants
+                Console.WriteLine("\nMostrem llistat d'adoptants actualitzada:");
+                foreach (Adoptant adoptant in adoptantService.GetAdoptants())
+                {
+                    Console.WriteLine($" > {adoptant} · animals: {adoptant.Animals.Count}");
+                    foreach (Animal animal in adoptant.Animals)
+                    {
+                        Console.WriteLine($"  - {animal.Nom} ({animal.Especie})");
+                    }
+                }
+            }
+
+            using (var ctx7 = new RefugiContext())
+            {
+                var animalService = new AnimalService(ctx7);
+                var adoptantService = new AdoptantService(ctx7);
+
+                Console.WriteLine("\n=== A1: LÍMIT DE 3 ===");
+                foreach (Animal a in animalService.GetDisponibles(Especie.GOS))
+                {
+                    adoptantService.Adoptar("12345678Z", a.Xip.Codi); // els tres primers, true; el quart, false (límit)
+                }
+
+                ctx7.ChangeTracker.Clear(); // abans de llegir: buida el que EF recorda
+                Adoptant marta = ctx7.Adoptant.First(ad => ad.DNI == "12345678Z");
+                Console.WriteLine($"{marta.Nom} té {marta.Animals.Count} animals");
+            }
+
+            using (var ctx8 = new RefugiContext())
+            {
+                var adoptantService = new AdoptantService(ctx8);
+                adoptantService.Adoptar("87654321X",
+                    "724098100000006"); // el Pau adopta un gat (canvia el codi pel d'un gat teu)
+
+                Console.WriteLine("\n=== A2: LLISTAT D'ADOPTANTS ===");
+                foreach (int min in new[] { 1, 2, 5 })
+                {
+                    Console.WriteLine($"Adoptants amb {min} animals o més:");
+                    List<Adoptant> llista = adoptantService.LlistatAdoptants(min);
+                    if (llista.Count == 0)
+                    {
+                        Console.WriteLine("  cap");
+                    }
+
+                    foreach (Adoptant ad in llista)
+                    {
+                        Console.WriteLine($"  {ad.Nom} {ad.Cognoms}: {ad.Animals.Count} animals");
+                    }
+                }
+            }
+
+            using (var ctx9 = new RefugiContext())
+            {
+                var animalService = new AnimalService(ctx9);
+
+                Console.WriteLine("\n=== A3: CERCA PER NOM ===");
+                foreach (string text in new[] { "lu", "LU", "Lu" })
+                {
+                    List<Animal> trobats = animalService.CercaPerNom(text);
+                    Console.WriteLine(
+                        $"\"{text}\": {trobats.Count} trobats · {string.Join(", ", trobats.Select(a => a.Nom))}");
+                }
+            }
+        }
+    }
+}
