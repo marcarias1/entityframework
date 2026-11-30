@@ -36,7 +36,7 @@ public class AnimalService
             return;
         }
         Console.WriteLine($"\n\nMostrem animal amb xip {a.Xip.Codi}:");
-        Console.WriteLine($"> {a.Nom} ({a.Especie})");
+        Console.WriteLine($"> {a.Nom} ({a.Especie}) xip - {a.Xip.Codi}");
         Console.WriteLine($"> Mare: {a.Mare?.Nom ?? "sense mare"}");
         if (a.Cries.Count == 0)
         {
