@@ -250,6 +250,82 @@ namespace InstitutApp
                         $"\"{text}\": {trobats.Count} trobats · {string.Join(", ", trobats.Select(a => a.Nom))}");
                 }
             }
+            
+            
+            using (var ctxFamilia = new RefugiContext())
+            {
+                var nala = new Animal()
+                {
+                    Nom = "Nala", Especie = Especie.GOS, EsFemella = true, Pes = 22,
+                    DataNaixement = DateTime.Today.AddYears(-9),
+                    Xip = new Xip() { Codi = "724098100000011" },
+                    Mare = null
+                };
+                var coco = new Animal()
+                {
+                    Nom = "Coco", Especie = Especie.GOS, EsFemella = true, Pes = 18,
+                    DataNaixement = DateTime.Today.AddYears(-5),
+                    Xip = new Xip() { Codi = "724098100000012" },
+                    Mare = nala
+                };
+                var rocky = new Animal()
+                {
+                    Nom = "Rocky", Especie = Especie.GOS, EsFemella = false, Pes = 5,
+                    DataNaixement = DateTime.Today.AddMonths(-4),
+                    Xip = new Xip() { Codi = "724098100000013" },
+                    Mare = coco
+                };
+                var bimba = new Animal()
+                {
+                    Nom = "Bimba", Especie = Especie.GOS, EsFemella = true, Pes = 4.5,
+                    DataNaixement = DateTime.Today.AddMonths(-4),
+                    Xip = new Xip() { Codi = "724098100000014" },
+                    Mare = coco
+                };
+
+                ctxFamilia.Add(nala);
+                ctxFamilia.Add(coco);
+                ctxFamilia.Add(rocky);
+                ctxFamilia.Add(bimba);
+                ctxFamilia.SaveChanges();
+
+
+
+            }
+            
+            using (var ctx7 = new RefugiContext())
+            {
+                //Exercici 3 - Mostrar animals
+                Console.WriteLine("\n=== EXERCICI 3: MOSTEM LLISTA D'ANIMALS AMB MARES I CRIES ===");
+                AnimalService animalService = new AnimalService(ctx7);
+                animalService.MostraAnimal("724098100000011");
+                animalService.MostraAnimal("724098100000012");
+                animalService.MostraAnimal("724098100000014");
+            }
+            
+            using (var ctx8 = new RefugiContext())
+            {
+                //Exercici 4 - Canviem de mare
+                Console.WriteLine("\n=== EXERCICI 4: CANVIEM DE MARE ===");
+                AnimalService animalService = new AnimalService(ctx8);
+                animalService.CanviarMare("000000000000000", "724098100000011");   // la cria no existeix
+                animalService.CanviarMare("724098100000013", "000000000000000");   // la mare no existeix
+                animalService.CanviarMare("724098100000014", "724098100000013");   // la mare és mascle (el Rocky)
+                animalService.CanviarMare("724098100000012", "724098100000012");   // la Coco no pot ser la seva pròpia mare
+                animalService.CanviarMare("724098100000013", "724098100000012");   // el Rocky ja té la Coco de mare
+                animalService.CanviarMare("724098100000013", "724098100000011");   // tot correcte: el Rocky passa a tenir la Nala de mare
+                animalService.CanviarMare("724098100000014", null);                // tot correcte: la Bimba es queda sense mare
+
+                //abans de llegir: buida el que recorda i et força a llegir de la BD
+                ctx8.ChangeTracker.Clear();
+
+                Console.WriteLine("\nMostrem com ha quedat a la BD:");
+                animalService.MostraAnimal("724098100000011");
+                animalService.MostraAnimal("724098100000012");
+                animalService.MostraAnimal("724098100000014");
+            }
+            
+            
         }
     }
 }

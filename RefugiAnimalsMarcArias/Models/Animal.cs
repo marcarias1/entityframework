@@ -38,12 +38,19 @@ public class Animal
     public virtual Xip Xip { get; set; } = null!;
     
     public virtual Adoptant? Adoptant { get; set; }
+    
+    public virtual Animal? Mare { get; set; }
+    
+    public virtual ICollection<Animal>  Cries { get; set; }
+    
+    
 
     public Animal()
     {
         DataEntrada = DateTime.Today;
         EstaAdoptat = false;
         QuotaAdopcio = 0;
+        Cries = new HashSet<Animal>();
     }
 
     public override string ToString()
