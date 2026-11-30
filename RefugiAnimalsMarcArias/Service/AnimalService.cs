@@ -16,7 +16,7 @@ public class AnimalService
     public List<Animal> GetDisponibles(Especie especie)
     {
         return _context.Animal
-            .Where(a => a.adoptant == null && a.Especie == especie)
+            .Where(a => a.Adoptant == null && a.Especie == especie)
             .OrderBy(a => a.DataEntrada)
             .ToList();
     }

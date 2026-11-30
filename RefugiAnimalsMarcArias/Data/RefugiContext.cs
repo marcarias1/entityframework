@@ -34,7 +34,7 @@ public class RefugiContext : DbContext
             .OnDelete(DeleteBehavior.Restrict);
         
         modelBuilder.Entity<Animal>().
-            HasOne(animal => animal.adoptant).
+            HasOne(animal => animal.Adoptant).
             WithMany(adoptant => adoptant.Animals)
             .HasForeignKey("AdoptantID")
             .IsRequired(false)

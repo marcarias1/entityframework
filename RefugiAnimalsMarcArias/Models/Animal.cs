@@ -37,7 +37,7 @@ public class Animal
     [Required]
     public virtual Xip Xip { get; set; } = null!;
     
-    public virtual Adoptant? adoptant { get; set; }
+    public virtual Adoptant? Adoptant { get; set; }
 
     public Animal()
     {

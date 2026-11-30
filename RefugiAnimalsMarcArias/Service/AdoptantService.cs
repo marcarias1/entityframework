@@ -38,7 +38,7 @@ public class AdoptantService
             return false;
         }
 
-        if (animal.adoptant != null)
+        if (animal.EstaAdoptat)
         {
             Console.WriteLine("Aquest animal ja ha estat adoptat");
             return false;
@@ -49,17 +49,16 @@ public class AdoptantService
             Console.WriteLine("Un gos només es pot adoptar amb jardí!");
             return false;
         }
-        
-        var animalsAdoptant = adoptant.Animals.ToList();
-        if (animalsAdoptant.Count >= MAX_ANIMALS)
+
+        if (adoptant.Animals.Count >= MAX_ANIMALS)
         {
             Console.WriteLine("Un adoptant nomes pot tenir 3 animals!");
             return false;
         }
 
-        animal.adoptant = adoptant;
+        animal.Adoptant = adoptant;
         animal.EstaAdoptat = true;
-        animal.DataAdopcio = DateTime.Now;
+        animal.DataAdopcio = DateTime.Today;
         _context.SaveChanges();
         return true;
     }
@@ -68,24 +67,25 @@ public class AdoptantService
     public bool Retornar(string codiXip)
     {
         Animal? animal = _context.Animal.FirstOrDefault(a => a.Xip.Codi == codiXip);
-        
+
         if (animal == null)
         {
             Console.WriteLine($"No existeix un animal amb aquest xip: {codiXip}");
             return false;
         }
 
-        if (animal.adoptant == null && !animal.EstaAdoptat)
+        if (!animal.EstaAdoptat)
         {
-            Console.WriteLine("Aquest no ha estat adoptat");
+            Console.WriteLine("Aquest animal no ha estat adoptat");
             return false;
         }
-        
-        animal.EstaAdoptat = true;
+
+        Adoptant? adoptant = animal.Adoptant; // llegir abans de treure'l perquè EF detecti el canvi
+        animal.Adoptant = null;
+        adoptant?.Animals.Remove(animal);
+        animal.EstaAdoptat = false;
         animal.DataAdopcio = null;
-        animal.DataEntrada = DateTime.Now;
-        Adoptant a = animal.adoptant;
-        a.Animals.Remove(animal);
+        animal.DataEntrada = DateTime.Today;
         _context.SaveChanges();
         return true;
     }
