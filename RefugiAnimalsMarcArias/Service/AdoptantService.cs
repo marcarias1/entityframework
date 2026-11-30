@@ -80,7 +80,7 @@ public class AdoptantService
             return false;
         }
 
-        Adoptant? adoptant = animal.Adoptant; // llegir abans de treure'l perquè EF detecti el canvi
+        Adoptant? adoptant = animal.Adoptant; 
         animal.Adoptant = null;
         adoptant?.Animals.Remove(animal);
         animal.EstaAdoptat = false;
