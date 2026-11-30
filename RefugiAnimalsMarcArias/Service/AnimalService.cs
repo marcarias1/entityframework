@@ -27,7 +27,7 @@ public class AnimalService
         return animals;
     }
 
-    public void MostraAnimal(String codiXip)
+    public void MostraAnimal(string codiXip)
     {
         Animal? a = _context.Animal.FirstOrDefault(x => x.Xip.Codi == codiXip);
         if (a == null)
