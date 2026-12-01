@@ -1,4 +1,5 @@
-﻿using RefugiAnimalsMarcArias.Data;
+﻿using RefugiAnimals.Models;
+using RefugiAnimalsMarcArias.Data;
 using RefugiAnimalsMarcArias.Models;
 using RefugiAnimalsMarcArias.Service;
 
@@ -325,7 +326,86 @@ namespace InstitutApp
                 animalService.MostraAnimal("724098100000014");
             }
             
-            
+            using (var ctxVoluntaris = new RefugiContext()){
+                List<Animal> animals = ctxVoluntaris.Animal.OrderBy(a => a.AnimalID).Take(3).ToList();
+
+                var aina = new Voluntari() { Nom = "Aina", Torn = Torn.MATI };
+                var joan = new Voluntari() { Nom = "Joan", Torn = Torn.TARDA };
+                var nuria = new Voluntari() { Nom = "Núria", Torn = Torn.CAP_DE_SETMANA };    // sense animals de moment
+
+                aina.Animals.Add(animals[0]);
+                joan.Animals.Add(animals[2]);
+                ctxVoluntaris.Voluntari.AddRange(aina, joan, nuria);
+                
+                ctxVoluntaris.SaveChanges();
+                
+            }
+
+            using (var ctxVoluntaris = new RefugiContext())
+            {
+                VoluntariService voluntariService = new VoluntariService(ctxVoluntaris);
+
+                Console.WriteLine("\n=== ASSIGNAR ANIMAL ===");
+                
+                voluntariService.AssignarAnimal("juancarlosVI", "724098100000009"); // nom de voluntari que no existeix
+                voluntariService.AssignarAnimal("Aina", "7240981003333009"); // animal que no existeix;
+                voluntariService.AssignarAnimal("Aina", "724098100000009"); // Animal que Ja té.
+                voluntariService.AssignarAnimal("Aina", "724098100000006"); // Animal ja adoptat
+                voluntariService.AssignarAnimal("Aina", "724098100000013"); // Correcte
+                voluntariService.AssignarAnimal("Aina", "724098100000011"); // Correcte
+                voluntariService.AssignarAnimal("Aina", "724098100000012"); // Correcte
+                voluntariService.AssignarAnimal("Aina", "724098100000014"); // MAXIM d'animals!!
+
+                
+                
+                Console.WriteLine("\n=== DESASSIGNAR ANIMAL ===");
+
+                voluntariService.DesassignarAnimal("juancarlosVI", "724098100000009"); // nom de voluntari que no existeix
+                voluntariService.DesassignarAnimal("Aina", "7240981003333009"); // animal que no existeix;
+                voluntariService.AssignarAnimal("Aina", "724098100000013"); // Correcte
+                voluntariService.DesassignarAnimal("Aina", "724098100000012"); // Animal que no té.
+                voluntariService.DesassignarAnimal("Aina", "724098100000009"); // Correcte
+                
+                ctxVoluntaris.SaveChanges();
+
+
+                AnimalService animalService = new AnimalService(ctxVoluntaris);
+                
+                Console.WriteLine("\n=== PER ESPECIE ===");
+                
+                animalService.EstadistiquesPerEspecie();
+                
+                
+                // PART C
+                //Animal? nala = ctxVoluntaris.Animal.FirstOrDefault(a=>a.Nom == "Nala");
+                //Console.WriteLine(nala);
+                //ctxVoluntaris.Animal.Remove(nala);
+                // ctxVoluntaris.SaveChanges();
+                // Console.WriteLine($"Conte nala la bbdd despres de guardar? { ctxVoluntaris.Animal.Contains(nala)}");
+                // AMb null funciona ja que el posa ne Null, amb Restrict salta expeció de que violem la clau forana.   
+                
+                //Adoptant? a = ctxVoluntaris.Adoptant.FirstOrDefault(a=> a.AdoptantID == 1);
+                //ctxVoluntaris.Adoptant.Remove(a);
+                //ctxVoluntaris.SaveChanges();
+                // deixa el estatadoptat en true pero el AdoptantID es null
+
+
+                // Animal? animal = ctxVoluntaris.Animal.FirstOrDefault(a=>a.AnimalID == 2);
+                // Console.WriteLine(animal);
+                //ctxVoluntaris.Animal.Remove(animal);
+                //ctxVoluntaris.SaveChanges();
+                // Desapareix la relació;
+                
+                // COMPLETA
+                Console.WriteLine("\n=== PER ESPECIE ===");
+                animalService.ResumEspecies(1);
+            }
+
+
+
+
+
+
         }
     }
 }

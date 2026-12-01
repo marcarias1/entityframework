@@ -103,4 +103,45 @@ public class AnimalService
 
         return true;
     }
+
+
+    public void EstadistiquesPerEspecie()
+    {
+        var perEspecie = _context.Animal
+            .Where(a => a.Especie != null)                             
+            .GroupBy(a => a.Especie)                               
+            .Select(g => new 
+                { Especie = g.Key,
+                    Animals = g.Count(),
+                    Adoptats = g.Count(a=> a.EstaAdoptat),
+                    Disponibles = g.Count(a=> !a.EstaAdoptat ),
+                    PesMitja = g.Average(a => a.Pes),
+                    
+                })
+            .OrderByDescending(x=>x.Animals)
+            .ToList();
+
+        foreach (var x in perEspecie)
+            Console.WriteLine($"{x.Especie}: {x.Animals} Animals, {x.Adoptats} Adoptats, {x.Disponibles} Disponibles, Pes mitjà: {x.PesMitja} ");
+        }
+    
+    
+    public void ResumEspecies(double pesMinim)
+    {
+        var perEspecie = _context.Animal
+            .Where(a => a.Especie != null)                            
+            .GroupBy(a => a.Especie)                                
+            .Where(g => g.Sum(a => a.Pes) > pesMinim)  
+            .Select(g => new
+            {
+                Nom   = g.Key,
+                Animals = g.Count(),
+                Pes  = g.Sum(a => a.Pes),
+            })
+            .OrderByDescending(x => x.Pes)                       
+            .ToList();                                               
+
+        foreach (var x in perEspecie)
+            Console.WriteLine($"{x.Nom} - animals: {x.Animals} - Pes total: {x.Pes} KG ");
+    }
 }

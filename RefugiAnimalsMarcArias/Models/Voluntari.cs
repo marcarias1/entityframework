@@ -16,11 +16,17 @@ public class Voluntari
     public Torn Torn { get; set; }
 
     public int MinutsPasseig { get; set; }
-    
+
+    public virtual ICollection<Animal> Animals { get; set; }
 
     public Voluntari()
     {
-        MinutsPasseig = 0;                    // el valor per defecte, al CONSTRUCTOR
-        // Aquí hi afegiràs la inicialització de la col·lecció (pas 1)
+        MinutsPasseig = 0;
+        Animals = new HashSet<Animal>();
+    }
+
+    public override string ToString()
+    {
+        return $"ID: {VoluntariID}, Nom: {Nom}, Torn {Torn}, Minuts Passeig: {MinutsPasseig}, ";
     }
 }

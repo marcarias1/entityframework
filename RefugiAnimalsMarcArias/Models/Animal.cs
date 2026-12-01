@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
+using RefugiAnimals.Models;
 
 namespace RefugiAnimalsMarcArias.Models;
 
@@ -43,6 +44,9 @@ public class Animal
     
     public virtual ICollection<Animal>  Cries { get; set; }
     
+    public virtual ICollection<Voluntari> Voluntaris { get; set; }
+
+    
     
 
     public Animal()
@@ -51,6 +55,7 @@ public class Animal
         EstaAdoptat = false;
         QuotaAdopcio = 0;
         Cries = new HashSet<Animal>();
+        Voluntaris = new HashSet<Voluntari>();
     }
 
     public override string ToString()
