@@ -91,6 +91,32 @@ public class VoluntariService
         return true;
     }
 
+
+    public void LlistaVoluntaris(int minAnimals)
+    {
+        
+            var llista = _context.Voluntari
+                .Where(v => v.Animals.Count >= minAnimals)               
+                .OrderByDescending(v =>  v.Animals.Count)                  
+                .Select(v => new { v.Nom, v.Torn, Animals = v.Animals.Count })
+                .ToList();
+
+            int n = 1;
+            foreach (var x in llista)
+            {
+                Console.WriteLine($"{n}. {x.Nom} - Torn: ({x.Torn}) - Animals: {x.Animals}");
+                n++;
+            }
+        }
+
+    public List<Voluntari> VoluntariDeSeniors()
+    {
+        DateTime dataLimit = DateTime.Today.AddYears((-8));
+        List<Voluntari> voluntaris = _context.Voluntari.Where(v => v.Animals.Any( a=>a.DataNaixement <= dataLimit)).ToList();
+        return voluntaris;
+    }
+    
+
     
     
     

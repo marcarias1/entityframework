@@ -46,6 +46,8 @@ public class Animal
     
     public virtual ICollection<Voluntari> Voluntaris { get; set; }
 
+    public virtual ICollection<Visita> Visites { get; set; }
+
     
     
 
@@ -56,6 +58,7 @@ public class Animal
         QuotaAdopcio = 0;
         Cries = new HashSet<Animal>();
         Voluntaris = new HashSet<Voluntari>();
+        Visites = new HashSet<Visita>();
     }
 
     public override string ToString()

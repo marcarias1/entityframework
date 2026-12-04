@@ -332,16 +332,18 @@ namespace InstitutApp
                 var aina = new Voluntari() { Nom = "Aina", Torn = Torn.MATI };
                 var joan = new Voluntari() { Nom = "Joan", Torn = Torn.TARDA };
                 var nuria = new Voluntari() { Nom = "Núria", Torn = Torn.CAP_DE_SETMANA };    // sense animals de moment
-
-                aina.Animals.Add(animals[0]);
+                ctxVoluntaris.Voluntari.AddRange(aina, joan, nuria);
+                ctxVoluntaris.SaveChanges();
+                /*aina.Animals.Add(animals[0]);
+                aina.Animals.Add(animals[1]);
                 joan.Animals.Add(animals[2]);
                 ctxVoluntaris.Voluntari.AddRange(aina, joan, nuria);
-                
-                ctxVoluntaris.SaveChanges();
-                
+
+                ctxVoluntaris.SaveChanges();*/
+
             }
 
-            using (var ctxVoluntaris = new RefugiContext())
+            /*using (var ctxVoluntaris = new RefugiContext())
             {
                 VoluntariService voluntariService = new VoluntariService(ctxVoluntaris);
 
@@ -366,7 +368,7 @@ namespace InstitutApp
                 voluntariService.DesassignarAnimal("Aina", "724098100000012"); // Animal que no té.
                 voluntariService.DesassignarAnimal("Aina", "724098100000009"); // Correcte
                 
-                ctxVoluntaris.SaveChanges();
+                //ctxVoluntaris.SaveChanges();
 
 
                 AnimalService animalService = new AnimalService(ctxVoluntaris);
@@ -398,8 +400,76 @@ namespace InstitutApp
                 
                 // COMPLETA
                 Console.WriteLine("\n=== PER ESPECIE ===");
-                animalService.ResumEspecies(1);
+                //animalService.ResumEspecies(1);
             }
+
+            using (var ctxAnimal = new RefugiContext())
+            {
+                AdoptantService service = new AdoptantService(ctxAnimal);
+
+                service.Adoptar("12345678Z", "724098100000011");
+
+                AnimalService sA = new AnimalService(ctxAnimal);
+
+                List<Animal> animals = sA.AnimalPendents();
+                Console.WriteLine("\n=== Animals Sense adoptar o amb cries sense adoptar ===");
+                animals.ForEach(a => Console.WriteLine(a.ToString()));
+                
+
+                
+                Console.WriteLine("\n=== Voluntaris amb menys d'1 animal ===");
+
+                VoluntariService vS = new VoluntariService(ctxAnimal);
+                
+                vS.LlistaVoluntaris(1);
+            }
+
+            using (var ctxVisites = new RefugiContext())
+            {
+                VisitaService s = new VisitaService(ctxVisites);
+                Console.WriteLine("\n=== VISITES ===");
+
+                s.GenerarVisites(20);
+
+                                
+                // Amb cascade, s'eliminan tots els registres relacionats amb l'animal, amb restrcit no pot;
+
+                ctxVisites.SaveChanges();
+            }*/
+
+
+            using (var ctxSeniors = new RefugiContext())
+            {
+                VoluntariService voluntariService = new VoluntariService(ctxSeniors);
+                
+
+                Console.WriteLine("\n=== ASSIGNAR ANIMAL ===");
+                
+                voluntariService.AssignarAnimal("Núria", "724098100000011"); 
+                
+                voluntariService.AssignarAnimal("Joan", "724098100000012");
+                ctxSeniors.SaveChanges();
+                List<Voluntari> voluntaris = voluntariService.VoluntariDeSeniors();
+                
+                voluntaris.ForEach(a => Console.WriteLine(a.ToString()));
+                
+            }
+            using (var ctxVisites = new RefugiContext())
+            {
+                VisitaService s = new VisitaService(ctxVisites);
+                
+                s.GenerarVisites(20);
+                
+                ctxVisites.SaveChanges();
+                
+                s.EstadistiquesPerMotiu();
+                
+                s.EstadistiquesPerMes();
+            }
+
+            
+
+            
 
 
 

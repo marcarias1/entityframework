@@ -144,4 +144,11 @@ public class AnimalService
         foreach (var x in perEspecie)
             Console.WriteLine($"{x.Nom} - animals: {x.Animals} - Pes total: {x.Pes} KG ");
     }
+    
+    
+    public List<Animal> AnimalPendents(){
+        List<Animal> animals = _context.Animal.Where(a=>!a.EstaAdoptat || a.Cries.Any(c=>!c.EstaAdoptat)).ToList();
+        
+        return animals;
+    }
 }
